@@ -32,7 +32,8 @@ Danach ist die Anwendung unter `http://127.0.0.1:4173` erreichbar.
 npm run validate
 ```
 
-Damit werden `index.html` und `assets/styles.css` geprüft.
+Damit werden HTML, CSS und JavaScript geprüft. Die ausgeführten Prüfungen und manuellen
+Testfälle sind in [TESTS.md](TESTS.md) dokumentiert.
 
 ## Live-Version
 
