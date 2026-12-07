@@ -89,6 +89,22 @@ $(function () {
     );
   }
 
+  function fetchIpInformation(ipAddress) {
+    return Promise.resolve(
+      $.ajax({
+        url: `https://ipwho.is/${encodeURIComponent(ipAddress)}`,
+        dataType: "json",
+        timeout: 10000,
+      }),
+    ).then((response) => {
+      if (!response.success) {
+        throw new Error(response.message || "Keine IP-Informationen gefunden.");
+      }
+
+      return response;
+    });
+  }
+
   function loadState() {
     try {
       const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -170,6 +186,25 @@ $(function () {
     $("#rdap-expiration-date").text(formatDate(findRdapEvent(response, "expiration")));
   }
 
+  function findFirstIpv4(settledRequests) {
+    const aRequest = settledRequests.find(
+      (request) => request.status === "fulfilled" && request.value.type === "A",
+    );
+
+    return aRequest?.value.response.Answer?.[0]?.data || "";
+  }
+
+  function renderIpInformation(response) {
+    const location = [response.city, response.region, response.country].filter(Boolean).join(", ");
+    const provider = response.connection?.org || response.connection?.isp;
+
+    $("#ip-address").text(response.ip || "Nicht verfügbar");
+    $("#ip-location").text(location || "Nicht verfügbar");
+    $("#ip-provider").text(provider || "Nicht verfügbar");
+    $("#ip-asn").text(response.connection?.asn ? `AS${response.connection.asn}` : "Nicht verfügbar");
+    $("#ip-timezone").text(response.timezone?.id || "Nicht verfügbar");
+  }
+
   function renderDnsRecords(settledRequests) {
     const $tableBody = $("#dns-results").empty();
     let recordCount = 0;
@@ -195,7 +230,7 @@ $(function () {
     return recordCount;
   }
 
-  function showResults(domain, settledRequests, rdapRequest) {
+  function showResults(domain, settledRequests, rdapRequest, ipRequest) {
     const failedRequests = settledRequests.filter((request) => request.status === "rejected");
     const recordCount = renderDnsRecords(settledRequests);
     const warnings = [];
@@ -238,6 +273,14 @@ $(function () {
       warnings.push("Die Registrierungsdaten sind momentan nicht verfügbar.");
     }
 
+    if (ipRequest.status === "fulfilled") {
+      renderIpInformation(ipRequest.value);
+      $("#ip-card").removeClass("d-none");
+    } else {
+      $("#ip-card").addClass("d-none");
+      warnings.push("Die IP- und Netzwerkdaten sind momentan nicht verfügbar.");
+    }
+
     if (warnings.length > 0) {
       showMessage(warnings.join(" "), "warning");
     }
@@ -272,7 +315,11 @@ $(function () {
         fetchDnsRecords(domain),
         Promise.allSettled([fetchRdap(domain)]),
       ]);
-      showResults(domain, dnsRequests, rdapRequest);
+      const ipAddress = findFirstIpv4(dnsRequests);
+      const [ipRequest] = await Promise.allSettled([
+        ipAddress ? fetchIpInformation(ipAddress) : Promise.reject(new Error("Keine IPv4-Adresse")),
+      ]);
+      showResults(domain, dnsRequests, rdapRequest, ipRequest);
     } catch (error) {
       showMessage(error.message);
     } finally {

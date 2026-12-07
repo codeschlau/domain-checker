@@ -22,8 +22,8 @@
       <section class="mb-4">
         <h1 class="h2 mb-2">Domain überprüfen</h1>
         <p class="text-body-secondary mb-0">
-          Gib eine Domain ein. Die Anwendung prüft DNS-Einträge und öffentliche
-          Registrierungsdaten.
+          Gib eine Domain ein. Die Anwendung prüft DNS-Einträge, öffentliche
+          Registrierungsdaten und Informationen zum Hosting-Netzwerk.
         </p>
       </section>
 
@@ -120,6 +120,34 @@
             </div>
             <div class="card-footer bg-white text-body-secondary small">Quelle: RDAP.org</div>
           </article>
+
+          <article class="card mt-3" id="ip-card">
+            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+              <h3 class="h6 mb-0">IP und Netzwerk</h3>
+              <span class="badge text-bg-success-subtle text-success-emphasis">ipwho.is</span>
+            </div>
+            <div class="card-body">
+              <dl class="row mb-0">
+                <dt class="col-sm-4 col-lg-3">IP-Adresse</dt>
+                <dd class="col-sm-8 col-lg-9" id="ip-address">–</dd>
+
+                <dt class="col-sm-4 col-lg-3">Serverstandort</dt>
+                <dd class="col-sm-8 col-lg-9" id="ip-location">–</dd>
+
+                <dt class="col-sm-4 col-lg-3">Netzwerkbetreiber</dt>
+                <dd class="col-sm-8 col-lg-9" id="ip-provider">–</dd>
+
+                <dt class="col-sm-4 col-lg-3">ASN</dt>
+                <dd class="col-sm-8 col-lg-9" id="ip-asn">–</dd>
+
+                <dt class="col-sm-4 col-lg-3">Zeitzone</dt>
+                <dd class="col-sm-8 col-lg-9 mb-0" id="ip-timezone">–</dd>
+              </dl>
+            </div>
+            <div class="card-footer bg-white text-body-secondary small">
+              Quelle: ipwho.is · Standort nur ungefähr
+            </div>
+          </article>
         </div>
 
         <section class="d-none mt-4" id="recent-searches-section">
@@ -144,7 +172,7 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/app.js?v=2"></script>
+    <script src="assets/app.js?v=3"></script>
   </body>
 </html>
 
