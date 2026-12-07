@@ -10,6 +10,8 @@ $(function () {
   const $loadingState = $("#loading-state");
   const $results = $("#results");
 
+  // Eingabe normalisieren und validieren.
+
   /**
    * Entfernt Protokoll und Pfad, damit auch kopierte URLs geprüft werden können.
    * Die URL-Klasse wandelt internationale Domains automatisch in Punycode um.
@@ -27,7 +29,7 @@ $(function () {
       );
 
       return url.hostname.replace(/\.$/, "");
-    } catch (error) {
+    } catch {
       return "";
     }
   }
@@ -46,6 +48,8 @@ $(function () {
         /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label),
     );
   }
+
+  // Ladezustand und Rückmeldungen an den Benutzer steuern.
 
   function setLoading(isLoading) {
     $checkButton.prop("disabled", isLoading).text(isLoading ? "Wird geprüft …" : "Prüfen");
@@ -67,6 +71,8 @@ $(function () {
   function hideMessage() {
     $errorMessage.addClass("d-none").text("");
   }
+
+  // Daten asynchron von den drei externen APIs abrufen.
 
   function fetchDnsRecord(domain, type) {
     return Promise.resolve(
@@ -105,6 +111,8 @@ $(function () {
     });
   }
 
+  // Letzte Abfragen im WebStorage speichern und wiederherstellen.
+
   function loadState() {
     try {
       const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -113,7 +121,7 @@ $(function () {
         lastDomain: savedState?.lastDomain || "",
         recentDomains: Array.isArray(savedState?.recentDomains) ? savedState.recentDomains : [],
       };
-    } catch (error) {
+    } catch {
       return { lastDomain: "", recentDomains: [] };
     }
   }
@@ -145,7 +153,7 @@ $(function () {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
       renderRecentSearches(nextState);
-    } catch (error) {
+    } catch {
       // Die Abfrage funktioniert auch, wenn WebStorage im Browser deaktiviert ist.
     }
   }
@@ -154,6 +162,8 @@ $(function () {
     const requests = DNS_TYPES.map((type) => fetchDnsRecord(domain, type));
     return Promise.allSettled(requests);
   }
+
+  // API-Antworten aufbereiten und sicher als Text ins DOM einsetzen.
 
   function formatRecordValue(value) {
     return String(value).replace(/\.$/, "");
@@ -230,6 +240,8 @@ $(function () {
     return recordCount;
   }
 
+  // Erfolgreiche Ergebnisse anzeigen und Teilausfälle als Warnung melden.
+
   function showResults(domain, settledRequests, rdapRequest, ipRequest) {
     const failedRequests = settledRequests.filter((request) => request.status === "rejected");
     const recordCount = renderDnsRecords(settledRequests);
@@ -288,6 +300,8 @@ $(function () {
     // fadeIn visualisiert, dass neue Daten im DOM eingesetzt wurden.
     $results.stop(true, true).hide().removeClass("d-none").fadeIn(250);
   }
+
+  // Eventhandler für Eingabe, Suche und gespeicherte Domains.
 
   $domainInput.on("input", function () {
     $(this).removeClass("is-invalid");

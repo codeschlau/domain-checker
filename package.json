@@ -5,9 +5,13 @@
   "scripts": {
     "validate:html": "html-validate index.html",
     "validate:css": "stylelint assets/styles.css",
-    "validate": "npm run validate:html && npm run validate:css"
+    "validate:js": "eslint assets/app.js",
+    "validate": "npm run validate:html && npm run validate:css && npm run validate:js"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "html-validate": "^11.21.1",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0"
